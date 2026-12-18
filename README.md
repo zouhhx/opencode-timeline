@@ -31,14 +31,14 @@ https://github.com/zouhhx/opencode-timeline
 本地路径加载：
 
 ```sh
-opencode plugin add D:\plugin\timeline-fork
+opencode plugin add D:\plugin\timeline
 ```
 
 或在全局 `opencode.json(c)` 中写入绝对路径：
 
 ```jsonc
 {
-  "plugins": ["D:/plugin/timeline-fork"]
+  "plugins": ["D:/plugin/timeline"]
 }
 ```
 
@@ -70,7 +70,7 @@ GUI 直接由 OpenCode Desktop 从 `gui/plugin.toml` 与 `gui/init.js` 加载，
 
 ```sh
 npm install
-opencode plugin add D:\plugin\timeline-fork
+opencode plugin add D:\plugin\timeline
 ```
 
 ## 已知限制
