@@ -1,0 +1,35 @@
+{
+  "name": "opencode-timeline",
+  "version": "1.0.0",
+  "description": "Floating right-edge message timeline for OpenCode Desktop: hover to browse, click to jump.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zouhhx/opencode-timeline.git"
+  },
+  "homepage": "https://github.com/zouhhx/opencode-timeline#readme",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "opencode-desktop",
+    "timeline",
+    "navigation"
+  ],
+  "engines": {
+    "opencode": ">=2.6.3"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./gui-experimental": "./gui/plugin.toml"
+  },
+  "files": [
+    "index.ts",
+    "gui",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@opencode/plugin": ">=2.6.3 <3"
+  }
+}

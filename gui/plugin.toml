@@ -1,0 +1,6 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "opencode-timeline"
+name = "OpenCode Timeline"
+version = "1.0.0"
+contract = "1.17"
+description = "Floating right-edge message timeline with hover list and click-to-jump."
