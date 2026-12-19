@@ -69,6 +69,7 @@ module.exports = plugin.defineWindow((ctx) => {
   const Sessions = ctx.GetService("Sessions");
   const Server = ctx.GetService("Server");
   const I18n = ctx.GetService("I18n");
+  const Theme = ctx.GetService("Theme");
 
   const changed = ctx.CreateSignal();
   const histories = new Map();
@@ -89,6 +90,12 @@ module.exports = plugin.defineWindow((ctx) => {
   let lastSessionId = undefined;
   let lastView = { sessionId: undefined, users: [], turns: [] };
 
+  function themeKey() {
+    if (!Theme || typeof Theme.Current !== "function") return "";
+    const info = Theme.Current();
+    return info ? `${info.id}:${info.scheme}` : "";
+  }
+
   ctx.Disposing.Connect(() => {
     disposed = true;
     if (collapseTimer !== null) {
@@ -100,6 +107,12 @@ module.exports = plugin.defineWindow((ctx) => {
       overrideTimer = null;
     }
   });
+
+  if (Theme && Theme.Changed) {
+    Theme.Changed.Connect(() => {
+      if (!disposed) changed.Fire();
+    });
+  }
 
   // ---------------------------------------------------------------------------
   // Hover expansion state
@@ -480,7 +493,6 @@ module.exports = plugin.defineWindow((ctx) => {
       h: Math.max(0.5, tickHeight),
       radius: 1,
       fill: active ? "accent" : "text-base",
-      opacity: active ? 1 : 0.22,
     });
   }
 
@@ -498,6 +510,7 @@ module.exports = plugin.defineWindow((ctx) => {
         activeInside,
         expandedNow ? 1 : 0,
         view.dark ? 1 : 0,
+        themeKey(),
         metrics.scale,
       ].join(":");
       chunks.push(
@@ -555,7 +568,6 @@ module.exports = plugin.defineWindow((ctx) => {
         radius: 7.4,
         hover: "surface-hover",
         hoverTransition: 0.12,
-        opacity: highlighted ? 1 : 0.55,
         onHover: view.Handler((event) => {
           if (event && event.entered) {
             if (hoveredId !== message.id) {
@@ -586,7 +598,6 @@ module.exports = plugin.defineWindow((ctx) => {
           radius: 1,
           shrink: true,
           fill: highlighted ? "accent" : "text-base",
-          opacity: highlighted ? 1 : 0.25,
         }),
       ]
     );
@@ -652,6 +663,7 @@ module.exports = plugin.defineWindow((ctx) => {
       highlightIndex,
       stateLabel,
       view.dark ? 1 : 0,
+      themeKey(),
       changed.Version(),
     ].join(":");
 
@@ -665,13 +677,12 @@ module.exports = plugin.defineWindow((ctx) => {
             h: STATE_HEIGHT,
             px: 8.3,
             align: "center",
-            opacity: 0.55,
           },
           [
             ui.text(stateLabel, {
               size: 10.7,
               lineHeight: 15,
-              color: "text-base",
+              color: "text-muted",
               noWrap: true,
               truncate: true,
             }),
@@ -808,6 +819,7 @@ module.exports = plugin.defineWindow((ctx) => {
         expandedNow ? 1 : 0,
         stateLabel,
         view.dark ? 1 : 0,
+        themeKey(),
         Math.round(layoutHeight),
         changed.Version(),
       ].join("|");
