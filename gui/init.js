@@ -79,7 +79,6 @@ module.exports = plugin.defineWindow((ctx) => {
   let expanded = false;
   let hoverTrigger = false;
   let hoverCard = false;
-  let hoveredId = null;
   let collapseTimer = null;
   let activeOverride = null; // { sessionId, id, index }
   let overrideTimer = null;
@@ -132,7 +131,6 @@ module.exports = plugin.defineWindow((ctx) => {
       if (disposed) return;
       if (!hoverTrigger && !hoverCard && expanded) {
         expanded = false;
-        hoveredId = null;
         changed.Fire();
       }
     });
@@ -386,7 +384,6 @@ module.exports = plugin.defineWindow((ctx) => {
         if (!disposed) changed.Fire();
       }
     });
-    hoveredId = null;
     Timeline.ScrollToMessage(sessionId, messageId, { highlight: false });
     changed.Fire();
 
@@ -549,8 +546,7 @@ module.exports = plugin.defineWindow((ctx) => {
     return raw.replace(/\s+/g, " ").trim() || NO_TEXT;
   }
 
-  function itemNode(view, sessionId, message, index, active, hovered) {
-    const highlighted = active || hovered;
+  function itemNode(view, sessionId, message, index, active) {
     const text = displayText(message);
     return ui.row(
       {
@@ -568,24 +564,13 @@ module.exports = plugin.defineWindow((ctx) => {
         radius: 7.4,
         hover: "surface-hover",
         hoverTransition: 0.12,
-        onHover: view.Handler((event) => {
-          if (event && event.entered) {
-            if (hoveredId !== message.id) {
-              hoveredId = message.id;
-              changed.Fire();
-            }
-          } else if (hoveredId === message.id) {
-            hoveredId = null;
-            changed.Fire();
-          }
-        }),
         onPress: view.Handler(() => jumpTo(sessionId, message.id, index)),
       },
       [
         ui.text(text, {
           size: 12.5,
           lineHeight: 18,
-          color: highlighted ? "accent" : "text-base",
+          color: active ? "accent" : "text-base",
           grow: 1,
           shrink: true,
           minW: 0,
@@ -593,11 +578,11 @@ module.exports = plugin.defineWindow((ctx) => {
           truncate: true,
         }),
         ui.box({
-          w: highlighted ? 16 : 11,
+          w: active ? 16 : 11,
           h: 2,
           radius: 1,
           shrink: true,
-          fill: highlighted ? "accent" : "text-base",
+          fill: active ? "accent" : "text-base",
         }),
       ]
     );
@@ -649,18 +634,12 @@ module.exports = plugin.defineWindow((ctx) => {
       openFor.listKey = listKey;
     }
 
-    const highlightId = hoveredId && users.some((message) => message.id === hoveredId)
-      ? hoveredId
-      : undefined;
-    const highlightIndex = highlightId
-      ? users.findIndex((message) => message.id === highlightId)
-      : activeIndex;
     const listVersion = [
       sessionId,
       users.length,
       users.length > 0 ? users[0].id : "",
       users.length > 0 ? users[users.length - 1].id : "",
-      highlightIndex,
+      activeIndex,
       stateLabel,
       view.dark ? 1 : 0,
       themeKey(),
@@ -702,7 +681,7 @@ module.exports = plugin.defineWindow((ctx) => {
         scrollToIndex: scrollIndex,
         renderRow: (index) => {
           const message = users[index];
-          return itemNode(view, sessionId, message, index, index === highlightIndex, highlightId === message.id);
+          return itemNode(view, sessionId, message, index, index === activeIndex);
         },
         onVisibleRows: view.Handler((event) => {
           if (
@@ -758,7 +737,6 @@ module.exports = plugin.defineWindow((ctx) => {
 
       if (lastSessionId !== sessionId) {
         lastSessionId = sessionId;
-        hoveredId = null;
         if (activeOverride && activeOverride.sessionId !== sessionId) clearOverride();
       }
 
@@ -815,7 +793,6 @@ module.exports = plugin.defineWindow((ctx) => {
         users.length > 0 ? users[0].id : "",
         users.length > 0 ? users[users.length - 1].id : "",
         activeIndex,
-        hoveredId || "",
         expandedNow ? 1 : 0,
         stateLabel,
         view.dark ? 1 : 0,
